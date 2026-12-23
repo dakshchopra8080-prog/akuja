@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akuja | GCSE Revision Platform</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        akuja: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* 3D Flashcard Flip */
+        .perspective { perspective: 1200px; }
+        .preserve-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Smooth fade-in */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeIn 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- ==========================================
+         AUTH SCREEN (Login / Sign Up)
+         ========================================== -->
+    <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 animate-fade">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 mb-3">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"></path>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">Welcome to <span class="text-indigo-600 dark:text-indigo-400">Akuja</span></h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">GCSE Revision for WJEC, OCR, Edexcel &amp; AQA</p>
+            </div>
+
+            <!-- Tabs: Log In / Sign Up -->
+            <div class="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-5">
+                <button id="authTabLogin" onclick="setAuthMode('login')" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400 transition-all">Log In</button>
+                <button id="authTabSignup" onclick="setAuthMode('signup')" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition-all">Sign Up</button>
+            </div>
+
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div id="authNameWrap" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
+                    <input id="authName" type="text" placeholder="e.g. Alex Morgan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email Address</label>
+                    <input id="authEmail" type="email" required placeholder="student@school.co.uk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password</label>
+                    <input id="authPassword" type="password" required minlength="4" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <p id="authError" class="text-xs text-rose-500 font-medium hidden"></p>
+                <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-500/20 transition-all">Log In to Akuja</button>
+            </form>
+
+            <div class="relative my-5">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-800"></div></div>
+                <div class="relative flex justify-center text-xs"><span class="px-2 bg-white dark:bg-slate-900 text-slate-400">or try instantly</span></div>
+            </div>
+
+            <button onclick="loginAsDemo()" class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold transition-all">
+                Continue as Guest / Demo Student
+            </button>
+
+            <div class="mt-5 text-center">
+                <button onclick="openSupabaseModal()" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    Ready for production? View Supabase Setup &amp; SQL Schema
+                </button>
+            </div>
+            <p class="text-[11px] text-slate-400 text-center mt-3">
+                Demo mode saves accounts &amp; progress locally in your browser's <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded">localStorage</code>.
+            </p>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MAIN APP SHELL
+         ========================================== -->
+    <div id="appShell" class="hidden flex-1 flex flex-col">
+        <!-- Navbar -->
+        <header class="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                <!-- Logo -->
+                <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="showDashboard()">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-violet-500 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">Akuja</span>
+                </div>
+
+                <!-- Right Controls: Stats, Supabase, Theme, User, Logout -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Streak & XP pills -->
+                    <div class="hidden sm:flex items-center gap-2">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-bold">
+                            🔥 <span id="headerStreak">1</span>d
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold">
+                            ⚡ <span id="headerXP">0</span> XP
+                        </span>
+                    </div>
+
+                    <!-- Supabase Setup Button -->
+                    <button onclick="openSupabaseModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Supabase Setup
+                    </button>
+
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" aria-label="Toggle theme" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    </button>
+
+                    <!-- User Badge -->
+                    <div class="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
+                        <div id="userAvatar" class="w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">A</div>
+                        <span id="headerEmail" class="hidden lg:inline text-xs font-medium text-slate-600 dark:text-slate-300 max-w-[150px] truncate"></span>
+                        <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Container -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+            <!-- ========== DASHBOARD VIEW ========== -->
+            <section id="dashboardView" class="space-y-6 animate-fade">
+                <!-- Welcome Banner -->
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 text-white p-6 sm:p-8 shadow-xl">
+                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        <div>
+                            <p class="text-indigo-200 text-xs font-semibold uppercase tracking-wider mb-1">GCSE Revision Hub</p>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">Welcome back, <span id="dashUserName">Student</span>!</h2>
+                            <p class="text-indigo-100 text-sm mt-1.5 max-w-xl">Pick a subject below to study revision notes, flip flashcards, take GCSE-style quizzes, and practise exam questions.</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 text-center">
+                                <div class="text-xl sm:text-2xl font-extrabold" id="dashReadiness">0%</div>
+                                <div class="text-[11px] text-indigo-100">Readiness</div>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 text-center">
+                                <div class="text-xl sm:text-2xl font-extrabold" id="dashXP">0</div>
+                                <div class="text-[11px] text-indigo-100">Total XP</div>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 text-center">
+                                <div class="text-xl sm:text-2xl font-extrabold" id="dashQuizzes">0</div>
+                                <div class="text-[11px] text-indigo-100">Quizzes Done</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exam Board Filter -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h3 class="text-lg font-bold">Your Subjects (7)</h3>
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="boardFilters">
+                        <button onclick="filterSubjects('ALL')" data-board="ALL" class="board-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all">All Boards</button>
+                        <button onclick="filterSubjects('WJEC')" data-board="WJEC" class="board-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all">WJEC</button>
+                        <button onclick="filterSubjects('OCR')" data-board="OCR" class="board-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all">OCR</button>
+                        <button onclick="filterSubjects('Edexcel')" data-board="Edexcel" class="board-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all">Edexcel</button>
+                        <button onclick="filterSubjects('AQA')" data-board="AQA" class="board-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all">AQA</button>
+                    </div>
+                </div>
+
+                <!-- Subjects Grid -->
+                <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- ========== SUBJECT WORKSPACE VIEW ========== -->
+            <section id="subjectView" class="hidden space-y-6 animate-fade">
+                <!-- Breadcrumb & Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <button onclick="showDashboard()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline mb-2">
+                            ← Back to Dashboard
+                        </button>
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <span id="subjEmoji" class="text-3xl"></span>
+                            <h2 id="subjTitle" class="text-2xl sm:text-3xl font-extrabold"></h2>
+                            <span id="subjBoardBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase"></span>
+                        </div>
+                    </div>
+                    <!-- Mode Tabs -->
+                    <div class="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-slate-800/80 rounded-xl overflow-x-auto no-scrollbar">
+                        <button onclick="setStudyMode('notes')" data-mode="notes" class="mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">Notes</button>
+                        <button onclick="setStudyMode('flashcards')" data-mode="flashcards" class="mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">Flashcards</button>
+                        <button onclick="setStudyMode('quiz')" data-mode="quiz" class="mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">Quiz</button>
+                        <button onclick="setStudyMode('exam')" data-mode="exam" class="mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">Exam Qs</button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Study Mode Container -->
+                <div id="studyModeContent"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==========================================
+         SUPABASE SETUP MODAL
+         ========================================== -->
+    <div id="supabaseModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 space-y-5">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-extrabold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        Connect Akuja to Supabase
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Run this SQL in your Supabase SQL Editor, then paste your Project URL &amp; Anon Key into <code class="px-1 bg-slate-100 dark:bg-slate-800 rounded">SUPABASE_CONFIG</code>.</p>
+                </div>
+                <button onclick="closeSupabaseModal()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1. SQL Schema (profiles, user_progress, quiz_attempts)</span>
+                    <button onclick="copyText('sqlSchemaCode')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Copy SQL</button>
+                </div>
+                <pre id="sqlSchemaCode" class="p-4 rounded-xl bg-slate-950 text-emerald-300 text-xs overflow-x-auto leading-relaxed"><code>-- 1. Profiles table linked to Supabase Auth
+create table public.profiles (
+  id uuid references auth.users on delete cascade primary key,
+  email text not null,
+  full_name text,
+  xp integer default 0,
+  streak integer default 1,
+  updated_at timestamp with time zone default now()
+);
+
+-- 2. User progress (topics read, flashcards mastered)
+create table public.user_progress (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references auth.users on delete cascade not null,
+  subject_id text not null,
+  topics_read text[] default '{}',
+  mastered_cards text[] default '{}',
+  updated_at timestamp with time zone default now(),
+  unique(user_id, subject_id)
+);
+
+-- 3. Quiz attempts & best scores
+create table public.quiz_attempts (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references auth.users on delete cascade not null,
+  subject_id text not null,
+  score integer not null,
+  total integer not null,
+  created_at timestamp with time zone default now()
+);
+
+-- Enable Row Level Security (RLS)
+alter table public.profiles enable row level security;
+alter table public.user_progress enable row level security;
+alter table public.quiz_attempts enable row level security;
+
+create policy "Users manage own profile" on public.profiles
+  for all using (auth.uid() = id);
+create policy "Users manage own progress" on public.user_progress
+  for all using (auth.uid() = user_id);
+create policy "Users manage own quiz attempts" on public.quiz_attempts
+  for all using (auth.uid() = user_id);</code></pre>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">2. JS Integration Snippet</span>
+                    <button onclick="copyText('jsSupabaseCode')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Copy JS</button>
+                </div>
+                <pre id="jsSupabaseCode" class="p-4 rounded-xl bg-slate-950 text-sky-300 text-xs overflow-x-auto leading-relaxed"><code>// Include in &lt;head&gt;: &lt;script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"&gt;&lt;/script&gt;
+const supabaseClient = supabase.createClient(SUPABASE_CONFIG.supabaseUrl, SUPABASE_CONFIG.supabaseAnonKey);
+
+// Sign Up
+const { data, error } = await supabaseClient.auth.signUp({ email, password });
+
+// Sign In
+const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+// Sign Out
+await supabaseClient.auth.signOut();
+
+// Save Progress
+await supabaseClient.from('user_progress').upsert({
+  user_id: user.id,
+  subject_id: subjectId,
+  topics_read: progress.topicsRead[subjectId] || [],
+  mastered_cards: progress.masteredCards[subjectId] || []
+});</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         TOAST NOTIFICATION
+         ========================================== -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl"></div>
+
+    <!-- ==========================================
+         APPLICATION SCRIPT
+         ========================================== -->
+    <script>
+        /* =========================================================
+           1. SUPABASE CONFIG PLACEHOLDER
+           Paste your real Supabase URL & Anon Key here when ready.
+           ========================================================= */
+        const SUPABASE_CONFIG = {
+            supabaseUrl: 'https://YOUR-PROJECT-ID.supabase.co',
+            supabaseAnonKey: 'YOUR-ANON-PUBLIC-KEY',
+            enabled: false // Set to true once you include supabase-js CDN and your keys
+        };
+
+        /* =========================================================
+           2. COMPREHENSIVE GCSE CURRICULUM DATA
+           All 7 exact subjects & exam boards with:
+           - 3 detailed topics (Revision Notes)
+           - 4 flashcards per subject
+           - 4 GCSE-level MCQ quiz questions
+           - 2 structured exam-style questions with mark schemes
+           ========================================================= */
+        const SUBJECTS = [
+            {
+                id: 'maths',
+                name: 'Maths',
+                board: 'WJEC',
+                emoji: '📐',
+                color: 'from-blue-500 to-indigo-600',
+                badgeClass: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
+                topics: [
+                    {
+                        id: 'm1',
+                        title: 'Algebra & Quadratics',
+                        summary: 'Expanding brackets, factorising quadratics, and solving equations using the quadratic formula.',
+                        points: [
+                            'Quadratic formula: x = (−b ± √(b² − 4ac)) / 2a for ax² + bx + c = 0.',
+                            'Difference of two squares: a² − b² = (a + b)(a − b).',
+                            'Always set a quadratic equal to 0 before factorising or applying the formula.'
+                        ],
+                        formula: 'x = (−b ± √(b² − 4ac)) / 2a'
+                    },
+                    {
+                        id: 'm2',
+                        title: 'Geometry & Trigonometry',
+                        summary: 'Pythagoras’ theorem, SOH CAH TOA for right-angled triangles, and circle theorems.',
+                        points: [
+                            'Pythagoras: a² + b² = c² (where c is the hypotenuse opposite the right angle).',
+                            'SOH CAH TOA: sin(θ) = Opp/Hyp, cos(θ) = Adj/Hyp, tan(θ) = Opp/Adj.',
+                            'Angle at the centre of a circle is twice the angle at the circumference.'
+                        ],
+                        formula: 'a² + b² = c²  |  sin θ = O/H'
+                    },
+                    {
+                        id: 'm3',
+                        title: 'Probability & Statistics',
+                        summary: 'Averages, cumulative frequency, tree diagrams, and conditional probability.',
+                        points: [
+                            'For independent events: P(A and B) = P(A) × P(B).',
+                            'Mutually exclusive events cannot happen at the same time: P(A or B) = P(A) + P(B).',
+                            'Interquartile Range (IQR) = Upper Quartile (Q₃) − Lower Quartile (Q₁).'
+                        ],
+                        formula: 'P(A ∩ B) = P(A) × P(B)'
+                    }
+                ],
+                flashcards: [
+                    { id: 'mf1', q: 'State the quadratic formula.', a: 'x = (−b ± √(b² − 4ac)) / 2a' },
+                    { id: 'mf2', q: 'What does SOH CAH TOA stand for?', a: 'Sin = Opp/Hyp, Cos = Adj/Hyp, Tan = Opp/Adj' },
+                    { id: 'mf3', q: 'How do you calculate the Interquartile Range (IQR)?', a: 'IQR = Upper Quartile (Q3) − Lower Quartile (Q1)' },
+                    { id: 'mf4', q: 'Factorise x² − 25.', a: '(x + 5)(x − 5) — difference of two squares.' }
+                ],
+                quiz: [
+                    { q: 'Solve x² − 7x + 12 = 0.', options: ['x = 3 or x = 4', 'x = −3 or x = −4', 'x = 2 or x = 6', 'x = 1 or x = 12'], answer: 0, exp: '(x − 3)(x − 4) = 0, so x = 3 or x = 4.' },
+                    { q: 'A right-angled triangle has shorter sides 6 cm and 8 cm. What is the hypotenuse?', options: ['10 cm', '12 cm', '14 cm', '9 cm'], answer: 0, exp: '√(6² + 8²) = √(36 + 64) = √100 = 10 cm.' },
+                    { q: 'If P(A) = 0.4 and P(B) = 0.5 independently, what is P(A and B)?', options: ['0.9', '0.2', '0.1', '0.45'], answer: 1, exp: 'Multiply probabilities for independent events: 0.4 × 0.5 = 0.2.' },
+                    { q: 'What is the gradient of the line y = 3x − 7?', options: ['−7', '3', '7', '−3'], answer: 1, exp: 'In y = mx + c, m is the gradient, so m = 3.' }
+                ],
+                examQuestions: [
+                    { marks: 4, q: 'Solve the equation 2x² + 5x − 3 = 0 by factorising.', markScheme: ['Find two numbers multiplying to −6 and adding to +5 (+6 and −1) [1 mark]', 'Rewrite as 2x² + 6x − x − 3 = 0 [1 mark]', 'Factorise to (2x − 1)(x + 3) = 0 [1 mark]', 'Solutions: x = 0.5 or x = −3 [1 mark]'] },
+                    { marks: 3, q: 'Explain why a bag with 3 red and 5 blue counters gives P(two reds without replacement) = 6/56.', markScheme: ['First red probability is 3/8 [1 mark]', 'Second red probability is 2/7 (one red and one total removed) [1 mark]', 'Multiply: (3/8) × (2/7) = 6/56 [1 mark]'] }
+                ]
+            },
+            {
+                id: 'history',
+                name: 'History',
+                board: 'WJEC',
+                emoji: '🏛️',
+                color: 'from-amber-500 to-orange-600',
+                badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                topics: [
+                    {
+                        id: 'h1',
+                        title: 'The Elizabethan Age',
+                        summary: 'Religious settlement (1559), the threat of Mary Queen of Scots, and the Spanish Armada (1588).',
+                        points: [
+                            'The Religious Settlement (1559) aimed for a "Middle Way" via the Acts of Supremacy and Uniformity.',
+                            'Mary Queen of Scots was executed in 1587 after the Babington Plot proved she backed assassinating Elizabeth.',
+                            'The Spanish Armada failed in 1588 due to English fireships at Calais, faster English ships, and severe storms.'
+                        ],
+                        formula: 'Key Dates: 1559 Settlement • 1587 Mary executed • 1588 Armada'
+                    },
+                    {
+                        id: 'h2',
+                        title: 'Germany in Transition (1919–1939)',
+                        summary: 'Weimar Republic weaknesses, the Wall Street Crash, and the Nazi consolidation of power.',
+                        points: [
+                            'Treaty of Versailles (1919) imposed £6.6bn reparations, war guilt (Article 231), and army limits of 100,000.',
+                            'The 1929 Wall Street Crash caused German unemployment to hit 6 million, boosting Nazi votes.',
+                            'The Enabling Act (1933) allowed Hitler to pass laws without the Reichstag.'
+                        ],
+                        formula: '1923 Hyperinflation • 1929 Crash • 1933 Enabling Act'
+                    },
+                    {
+                        id: 'h3',
+                        title: 'Changes in Health & Medicine',
+                        summary: 'From the Four Humours to Germ Theory, vaccines, antibiotics, and the creation of the NHS.',
+                        points: [
+                            'Edward Jenner developed the smallpox vaccine in 1796 using cowpox.',
+                            'Louis Pasteur published Germ Theory in 1861; Robert Koch later identified specific bacteria.',
+                            'Alexander Fleming discovered penicillin in 1928; Florey and Chain mass-produced it during WWII.'
+                        ],
+                        formula: '1796 Jenner • 1861 Pasteur • 1928 Fleming • 1948 NHS'
+                    }
+                ],
+                flashcards: [
+                    { id: 'hf1', q: 'Which two Acts formed Elizabeth I’s 1559 Religious Settlement?', a: 'Act of Supremacy and Act of Uniformity.' },
+                    { id: 'hf2', q: 'What did Article 231 of the Treaty of Versailles state?', a: 'War Guilt Clause — Germany accepted full blame for WWI.' },
+                    { id: 'hf3', q: 'Who published Germ Theory in 1861?', a: 'Louis Pasteur.' },
+                    { id: 'hf4', q: 'What power did the 1933 Enabling Act give Hitler?', a: 'The power to pass laws without Reichstag approval for 4 years.' }
+                ],
+                quiz: [
+                    { q: 'Which plot directly led to the execution of Mary, Queen of Scots in 1587?', options: ['Ridolfi Plot', 'Throckmorton Plot', 'Babington Plot', 'Gunpowder Plot'], answer: 2, exp: 'Walsingham intercepted coded letters in the Babington Plot proving Mary approved Elizabeth’s assassination.' },
+                    { q: 'What caused hyperinflation in Weimar Germany in 1923?', options: ['The Enabling Act', 'Printing money to pay striking workers in the Ruhr', 'The Wall Street Crash', 'The Night of the Long Knives'], answer: 1, exp: 'The government printed bank notes to pay Ruhr workers during passive resistance, crashing the mark’s value.' },
+                    { q: 'Who discovered penicillin in 1928?', options: ['Edward Jenner', 'Robert Koch', 'Alexander Fleming', 'John Snow'], answer: 2, exp: 'Alexander Fleming noticed mould killing Staphylococcus bacteria in a petri dish.' },
+                    { q: 'When was the NHS founded in the UK?', options: ['1918', '1939', '1945', '1948'], answer: 3, exp: 'The NHS was launched on 5 July 1948 by Aneurin Bevan.' }
+                ],
+                examQuestions: [
+                    { marks: 6, q: 'Explain why the Spanish Armada was defeated in 1588.', markScheme: ['English tactics: fireships at Calais broke the Spanish crescent formation [2 marks]', 'Superior English ship design: faster, more manoeuvrable ships with long-range cannons [2 marks]', 'Weather & leadership: severe storms around Scotland/Ireland wrecked many ships [2 marks]'] },
+                    { marks: 4, q: 'Describe two ways the 1929 Wall Street Crash affected Germany.', markScheme: ['US banks recalled loans, causing German businesses and banks to collapse [2 marks]', 'Unemployment rose sharply to around 6 million by 1932 [2 marks]'] }
+                ]
+            },
+            {
+                id: 'cs',
+                name: 'Computer Science',
+                board: 'OCR',
+                emoji: '💻',
+                color: 'from-cyan-500 to-blue-600',
+                badgeClass: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400',
+                topics: [
+                    {
+                        id: 'c1',
+                        title: 'Systems Architecture (Von Neumann, CPU)',
+                        summary: 'Fetch-Decode-Execute cycle, CPU registers, and factors affecting performance.',
+                        points: [
+                            'Von Neumann architecture stores both program instructions and data in the same RAM.',
+                            'Key registers: PC (Program Counter), MAR, MDR, CIR, and ACC (Accumulator).',
+                            'CPU performance depends on Clock Speed (GHz), Cache Size, and Number of Cores.'
+                        ],
+                        formula: 'FDE Cycle: Fetch → Decode → Execute'
+                    },
+                    {
+                        id: 'c2',
+                        title: 'Algorithms & Searching/Sorting',
+                        summary: 'Linear vs Binary search and Bubble, Merge, and Insertion sorts.',
+                        points: [
+                            'Binary Search requires a sorted list and halves the search space each step — O(log n).',
+                            'Linear Search checks items one by one and works on unsorted lists — O(n).',
+                            'Merge Sort uses divide-and-conquer and is much faster than Bubble Sort on large lists.'
+                        ],
+                        formula: 'Binary Search = Sorted list required!'
+                    },
+                    {
+                        id: 'c3',
+                        title: 'Networks & Cybersecurity',
+                        summary: 'LAN vs WAN, star/mesh topologies, protocols, and common cyber threats.',
+                        points: [
+                            'LAN covers a small geographic area (owned hardware); WAN covers a large area (leased lines).',
+                            'Protocols: HTTP/HTTPS (web), FTP (files), SMTP (sending email), IMAP/POP (receiving email).',
+                            'Defences include encryption, firewalls, anti-malware, penetration testing, and SQL parameterisation.'
+                        ],
+                        formula: 'HTTPS = HTTP + SSL/TLS Encryption'
+                    }
+                ],
+                flashcards: [
+                    { id: 'cf1', q: 'What does the Program Counter (PC) hold?', a: 'The memory address of the next instruction to be fetched.' },
+                    { id: 'cf2', q: 'What is the prerequisite for a Binary Search?', a: 'The data list must already be sorted.' },
+                    { id: 'cf3', q: 'What is the difference between a LAN and a WAN?', a: 'LAN is a small geographic area (e.g. school); WAN covers a large area (e.g. Internet).' },
+                    { id: 'cf4', q: 'Which protocol encrypts web traffic?', a: 'HTTPS (Hypertext Transfer Protocol Secure).' }
+                ],
+                quiz: [
+                    { q: 'Which register stores the results of ALU calculations?', options: ['PC', 'MAR', 'ACC (Accumulator)', 'MDR'], answer: 2, exp: 'The Accumulator (ACC) temporarily holds results produced by the Arithmetic Logic Unit.' },
+                    { q: 'Which sorting algorithm repeatedly swaps adjacent elements if they are in the wrong order?', options: ['Merge Sort', 'Bubble Sort', 'Binary Sort', 'Quick Sort'], answer: 1, exp: 'Bubble Sort compares adjacent pairs and swaps them until a pass makes no swaps.' },
+                    { q: 'Which protocol is used for SENDING emails?', options: ['IMAP', 'POP', 'SMTP', 'HTTP'], answer: 2, exp: 'SMTP (Simple Mail Transfer Protocol) sends emails from a client to a mail server.' },
+                    { q: 'Which attack tricks a database by inserting malicious code into an input field?', options: ['Phishing', 'SQL Injection', 'DDoS', 'Ransomware'], answer: 1, exp: 'SQL Injection exploits unsanitised inputs to run unintended database queries.' }
+                ],
+                examQuestions: [
+                    { marks: 4, q: 'Explain how increasing the cache size improves CPU performance.', markScheme: ['Cache is very fast memory located close to/inside the CPU [1 mark]', 'It stores frequently used instructions and data [1 mark]', 'Less time is spent fetching data from slower main memory (RAM) [1 mark]', 'So more instructions can be executed per second [1 mark]'] },
+                    { marks: 3, q: 'State three advantages of a Star network topology.', markScheme: ['If one cable fails, only that device goes offline [1 mark]', 'Easy to add new devices without disrupting the network [1 mark]', 'Fewer data collisions compared to a bus topology [1 mark]'] }
+                ]
+            },
+            {
+                id: 'business',
+                name: 'Business',
+                board: 'Edexcel',
+                emoji: '💼',
+                color: 'from-emerald-500 to-teal-600',
+                badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+                topics: [
+                    {
+                        id: 'b1',
+                        title: 'Enterprise & Entrepreneurship',
+                        summary: 'Risk vs reward, spotting business opportunities, and adding value.',
+                        points: [
+                            'Risks: business failure, financial loss, lack of security. Rewards: profit, independence, business success.',
+                            'Added Value = Selling Price − Cost of Bought-In Materials.',
+                            'Ways to add value: branding, quality, design, convenience, and USP (Unique Selling Point).'
+                        ],
+                        formula: 'Added Value = Selling Price − Bought-In Costs'
+                    },
+                    {
+                        id: 'b2',
+                        title: 'Making Financial Decisions (Breakeven, Cash Flow)',
+                        summary: 'Revenue, fixed & variable costs, breakeven point, and cash flow forecasts.',
+                        points: [
+                            'Breakeven Point = Fixed Costs ÷ (Selling Price per unit − Variable Cost per unit).',
+                            'Margin of Safety = Actual/Forecast Output − Breakeven Output.',
+                            'Net Cash Flow = Cash Inflows − Cash Outflows. Closing Balance = Opening + Net Cash Flow.'
+                        ],
+                        formula: 'Breakeven = FC ÷ (SP − VC)'
+                    },
+                    {
+                        id: 'b3',
+                        title: 'Marketing Mix (4 Ps)',
+                        summary: 'Product, Price, Place, and Promotion working together to satisfy customer needs.',
+                        points: [
+                            'Product: design, aesthetics, function, and the Product Life Cycle.',
+                            'Price: competitive, penetration, skimming, or cost-plus pricing.',
+                            'Place: retail stores, e-commerce, wholesalers. Promotion: advertising, social media, sales offers.'
+                        ],
+                        formula: '4 Ps: Product • Price • Place • Promotion'
+                    }
+                ],
+                flashcards: [
+                    { id: 'bf1', q: 'State the formula for Breakeven Point.', a: 'Fixed Costs ÷ (Selling Price per unit − Variable Cost per unit)' },
+                    { id: 'bf2', q: 'What is the difference between Cash Flow and Profit?', a: 'Cash flow tracks real money moving in/out; Profit is Total Revenue minus Total Costs.' },
+                    { id: 'bf3', q: 'What are the 4 Ps of the Marketing Mix?', a: 'Product, Price, Place, Promotion.' },
+                    { id: 'bf4', q: 'What does USP stand for?', a: 'Unique Selling Point — what makes a product stand out from competitors.' }
+                ],
+                quiz: [
+                    { q: 'Fixed costs are £10,000, selling price is £20, variable cost is £10. What is the breakeven point?', options: ['500 units', '1,000 units', '2,000 units', '100 units'], answer: 1, exp: '10,000 ÷ (20 − 10) = 10,000 ÷ 10 = 1,000 units.' },
+                    { q: 'Which pricing strategy sets a low initial price to gain market share quickly?', options: ['Price skimming', 'Penetration pricing', 'Premium pricing', 'Loss leader'], answer: 1, exp: 'Penetration pricing attracts customers early with a low price.' },
+                    { q: 'If opening balance is £2,000, inflows £5,000 and outflows £4,500, what is the closing balance?', options: ['£500', '£2,500', '£1,500', '£7,000'], answer: 1, exp: 'Net cash flow = £500. Closing balance = £2,000 + £500 = £2,500.' },
+                    { q: 'Which of these is a Fixed Cost?', options: ['Raw materials', 'Packaging per unit', 'Monthly shop rent', 'Commission per sale'], answer: 2, exp: 'Rent does not change with the number of units produced or sold.' }
+                ],
+                examQuestions: [
+                    { marks: 6, q: 'Analyse why a negative cash flow is dangerous for a small startup business.', markScheme: ['Cannot pay suppliers, leading to halted deliveries [2 marks]', 'Cannot pay staff wages or rent, risking closure/insolvency [2 marks]', 'Even if profitable on paper, running out of liquid cash forces failure [2 marks]'] },
+                    { marks: 3, q: 'Outline one way a business can add value to its product.', markScheme: ['Strong branding/design [1 mark]', 'Customers are willing to pay a higher price [1 mark]', 'Increases the gap between selling price and bought-in costs [1 mark]'] }
+                ]
+            },
+            {
+                id: 'biology',
+                name: 'Biology',
+                board: 'AQA',
+                emoji: '🧬',
+                color: 'from-green-500 to-emerald-600',
+                badgeClass: 'bg-green-500/15 text-green-600 dark:text-green-400',
+                topics: [
+                    {
+                        id: 'bio1',
+                        title: 'Cell Biology & Transport',
+                        summary: 'Eukaryotic vs prokaryotic cells, microscopy, diffusion, osmosis, and active transport.',
+                        points: [
+                            'Magnification = Image Size ÷ Actual Size.',
+                            'Osmosis is the diffusion of water across a partially permeable membrane from high to low water concentration.',
+                            'Active transport moves substances against the concentration gradient and requires energy (ATP) from respiration.'
+                        ],
+                        formula: 'Magnification = Image ÷ Actual'
+                    },
+                    {
+                        id: 'bio2',
+                        title: 'Organisation & Enzymes',
+                        summary: 'Digestive enzymes, lock-and-key theory, and the heart & blood vessels.',
+                        points: [
+                            'Amylase breaks down starch → sugars; Protease breaks down proteins → amino acids; Lipase breaks down lipids → fatty acids & glycerol.',
+                            'If temperature is too high or pH is extreme, the enzyme active site denatures.',
+                            'Arteries carry blood away from the heart (high pressure, thick walls); veins have valves to prevent backflow.'
+                        ],
+                        formula: 'Starch → Amylase → Glucose'
+                    },
+                    {
+                        id: 'bio3',
+                        title: 'Bioenergetics (Photosynthesis & Respiration)',
+                        summary: 'Limiting factors of photosynthesis and aerobic vs anaerobic respiration.',
+                        points: [
+                            'Photosynthesis: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (endothermic reaction in chloroplasts).',
+                            'Limiting factors: light intensity, CO₂ concentration, and temperature.',
+                            'Aerobic respiration releases much more energy than anaerobic respiration (which produces lactic acid in muscles).'
+                        ],
+                        formula: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂'
+                    }
+                ],
+                flashcards: [
+                    { id: 'biof1', q: 'What is the equation for Magnification?', a: 'Magnification = Image Size ÷ Actual Size' },
+                    { id: 'biof2', q: 'Which enzyme breaks down proteins into amino acids?', a: 'Protease' },
+                    { id: 'biof3', q: 'What is produced during anaerobic respiration in human muscles?', a: 'Lactic acid (and a small amount of energy).' },
+                    { id: 'biof4', q: 'Where does aerobic respiration take place?', a: 'In the mitochondria.' }
+                ],
+                quiz: [
+                    { q: 'Which organelle is the site of protein synthesis?', options: ['Mitochondria', 'Ribosome', 'Chloroplast', 'Vacuole'], answer: 1, exp: 'Ribosomes assemble proteins from amino acids.' },
+                    { q: 'Which process moves mineral ions into root hair cells against a concentration gradient?', options: ['Osmosis', 'Diffusion', 'Active transport', 'Evaporation'], answer: 2, exp: 'Active transport requires energy from respiration to move particles from low to high concentration.' },
+                    { q: 'Which blood vessels contain valves?', options: ['Arteries', 'Capillaries', 'Veins', 'Aorta'], answer: 2, exp: 'Veins carry blood at low pressure and have valves to prevent backflow.' },
+                    { q: 'Photosynthesis is described as which type of reaction?', options: ['Exothermic', 'Endothermic', 'Neutralisation', 'Oxidation'], answer: 1, exp: 'Photosynthesis absorbs light energy from the surroundings, making it endothermic.' }
+                ],
+                examQuestions: [
+                    { marks: 4, q: 'Explain what happens to an enzyme when the temperature is raised far above its optimum.', markScheme: ['The enzyme gains kinetic energy and vibrates more [1 mark]', 'Bonds holding the enzyme shape together break [1 mark]', 'The active site changes shape (enzyme denatures) [1 mark]', 'The substrate can no longer fit, so the rate of reaction drops to zero [1 mark]'] },
+                    { marks: 3, q: 'State three limiting factors of photosynthesis.', markScheme: ['Light intensity [1 mark]', 'Carbon dioxide concentration [1 mark]', 'Temperature (or amount of chlorophyll) [1 mark]'] }
+                ]
+            },
+            {
+                id: 'chemistry',
+                name: 'Chemistry',
+                board: 'AQA',
+                emoji: '🧪',
+                color: 'from-fuchsia-500 to-purple-600',
+                badgeClass: 'bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400',
+                topics: [
+                    {
+                        id: 'ch1',
+                        title: 'Atomic Structure & Bonding',
+                        summary: 'Protons, neutrons, electrons, ionic, covalent, and metallic bonding.',
+                        points: [
+                            'Isotopes have the same number of protons but different numbers of neutrons.',
+                            'Ionic bonding: transfer of electrons (metal + non-metal) forming oppositely charged ions.',
+                            'Covalent bonding: sharing of pairs of electrons between non-metal atoms.'
+                        ],
+                        formula: 'Mass Number = Protons + Neutrons'
+                    },
+                    {
+                        id: 'ch2',
+                        title: 'Quantitative Chemistry (Moles)',
+                        summary: 'Relative formula mass (Mr), moles, and conservation of mass.',
+                        points: [
+                            'Moles (mol) = Mass (g) ÷ Relative Formula Mass (Mr).',
+                            'Conservation of mass: no atoms are lost or made during a chemical reaction.',
+                            'Concentration (g/dm³) = Mass of solute (g) ÷ Volume of solution (dm³).'
+                        ],
+                        formula: 'n = m ÷ Mr'
+                    },
+                    {
+                        id: 'ch3',
+                        title: 'Chemical Changes & Electrolysis',
+                        summary: 'Acids & alkalis, reactivity series, and splitting ionic compounds using electricity.',
+                        points: [
+                            'Acid + Alkali → Salt + Water (neutralisation).',
+                            'OIL RIG: Oxidation Is Loss (of electrons), Reduction Is Gain (of electrons).',
+                            'In electrolysis, positive ions (cations) move to the negative cathode; negative ions (anions) move to the anode.'
+                        ],
+                        formula: 'OIL RIG  |  Acid + Base → Salt + Water'
+                    }
+                ],
+                flashcards: [
+                    { id: 'chf1', q: 'What is the formula linking moles, mass, and Mr?', a: 'Moles = Mass ÷ Mr' },
+                    { id: 'chf2', q: 'What does OIL RIG stand for?', a: 'Oxidation Is Loss (of electrons), Reduction Is Gain (of electrons).' },
+                    { id: 'chf3', q: 'Define an isotope.', a: 'Atoms of the same element with the same number of protons but different numbers of neutrons.' },
+                    { id: 'chf4', q: 'Which electrode do positive ions move to during electrolysis?', a: 'The negative cathode.' }
+                ],
+                quiz: [
+                    { q: 'How many moles are in 44 g of CO₂ (Mr = 44)?', options: ['0.5 mol', '1 mol', '2 mol', '44 mol'], answer: 1, exp: 'Moles = 44 ÷ 44 = 1 mol.' },
+                    { q: 'What type of bonding occurs between sodium (metal) and chlorine (non-metal)?', options: ['Covalent', 'Metallic', 'Ionic', 'Intermolecular'], answer: 2, exp: 'Metals transfer electrons to non-metals to form ionic bonds.' },
+                    { q: 'What is the pH of a neutral solution?', options: ['1', '5', '7', '14'], answer: 2, exp: 'Pure water and neutral solutions have a pH of 7.' },
+                    { q: 'In the reaction Acid + Metal Carbonate, which gas is produced?', options: ['Hydrogen', 'Oxygen', 'Carbon dioxide', 'Chlorine'], answer: 2, exp: 'Acid + Carbonate → Salt + Water + Carbon Dioxide.' }
+                ],
+                examQuestions: [
+                    { marks: 4, q: 'Explain why solid sodium chloride does not conduct electricity, but molten sodium chloride does.', markScheme: ['In solid NaCl, ions are fixed in a giant lattice structure [1 mark]', 'So ions cannot move to carry charge [1 mark]', 'When molten, the ionic bonds break and ions are free to move [1 mark]', 'Moving ions carry electric current through the liquid [1 mark]'] },
+                    { marks: 2, q: 'What is the relative formula mass (Mr) of H₂O? (Ar: H = 1, O = 16)', markScheme: ['(2 × 1) + 16 [1 mark]', '= 18 [1 mark]'] }
+                ]
+            },
+            {
+                id: 'physics',
+                name: 'Physics',
+                board: 'AQA',
+                emoji: '⚡',
+                color: 'from-rose-500 to-orange-500',
+                badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+                topics: [
+                    {
+                        id: 'p1',
+                        title: 'Energy Stores & Efficiency',
+                        summary: 'Kinetic energy, gravitational potential energy, conservation of energy, and efficiency.',
+                        points: [
+                            'Kinetic Energy: Ek = ½mv². Gravitational Potential Energy: Ep = mgh.',
+                            'Energy cannot be created or destroyed, only transferred between stores.',
+                            'Efficiency = Useful Output Energy ÷ Total Input Energy.'
+                        ],
+                        formula: 'Ek = ½mv²  |  Ep = mgh'
+                    },
+                    {
+                        id: 'p2',
+                        title: 'Electricity & Circuits',
+                        summary: 'Ohm’s law, series vs parallel circuits, and electrical power.',
+                        points: [
+                            'Potential Difference (V) = Current (I) × Resistance (R).',
+                            'In a series circuit, current is the same everywhere and potential difference is shared.',
+                            'Power (P) = V × I = I²R.'
+                        ],
+                        formula: 'V = I × R  |  P = V × I'
+                    },
+                    {
+                        id: 'p3',
+                        title: 'Forces & Motion',
+                        summary: 'Newton’s three laws, speed/velocity, acceleration, and stopping distance.',
+                        points: [
+                            'Resultant Force (F) = Mass (m) × Acceleration (a).',
+                            'Stopping Distance = Thinking Distance + Braking Distance.',
+                            'Weight (W) = Mass (m) × Gravitational Field Strength (g).'
+                        ],
+                        formula: 'F = m × a  |  W = m × g'
+                    }
+                ],
+                flashcards: [
+                    { id: 'pf1', q: 'State the equation for Kinetic Energy.', a: 'Ek = ½ × mass × velocity²' },
+                    { id: 'pf2', q: 'State Ohm’s Law.', a: 'V = I × R (Voltage = Current × Resistance)' },
+                    { id: 'pf3', q: 'What is Newton’s Second Law equation?', a: 'F = m × a (Force = Mass × Acceleration)' },
+                    { id: 'pf4', q: 'What two distances make up Stopping Distance?', a: 'Thinking distance + Braking distance.' }
+                ],
+                quiz: [
+                    { q: 'What is the potential difference across a 5 Ω resistor with a current of 2 A?', options: ['2.5 V', '7 V', '10 V', '0.4 V'], answer: 2, exp: 'V = I × R = 2 × 5 = 10 V.' },
+                    { q: 'A 2 kg object moves at 3 m/s. What is its kinetic energy?', options: ['6 J', '9 J', '12 J', '18 J'], answer: 1, exp: 'Ek = 0.5 × 2 × 3² = 1 × 9 = 9 J.' },
+                    { q: 'Which factor increases BOTH thinking distance and braking distance?', options: ['Worn brakes', 'Icy road', 'Higher speed', 'Tiredness'], answer: 2, exp: 'Higher speed increases both thinking distance and braking distance.' },
+                    { q: 'What is the unit of electrical power?', options: ['Joule (J)', 'Volt (V)', 'Watt (W)', 'Ohm (Ω)'], answer: 2, exp: 'Power is measured in Watts (W), equal to 1 Joule per second.' }
+                ],
+                examQuestions: [
+                    { marks: 3, q: 'Explain why doubling the speed of a car quadruples its kinetic energy.', markScheme: ['Formula is Ek = ½mv² [1 mark]', 'Kinetic energy is proportional to velocity squared (v²) [1 mark]', '2² = 4, so kinetic energy increases by a factor of 4 [1 mark]'] },
+                    { marks: 3, q: 'State how current and potential difference behave in a parallel circuit.', markScheme: ['Potential difference is the same across each branch [1 mark]', 'Total current splits between the branches [1 mark]', 'Adding resistors in parallel decreases total resistance [1 mark]'] }
+                ]
+            }
+        ];
+
+        /* =========================================================
+           3. STATE & LOCALSTORAGE ACCOUNT SYSTEM
+           ========================================================= */
+        const STORAGE_USERS_KEY = 'akuja_users_v1';
+        const STORAGE_SESSION_KEY = 'akuja_session_v1';
+        let authMode = 'login';
+        let currentUser = null;
+        let currentSubject = null;
+        let currentBoardFilter = 'ALL';
+        let currentMode = 'notes';
+        let fcIndex = 0;
+        let fcFlipped = false;
+        let quizState = { index: 0, score: 0, answered: false, finished: false };
+
+        function getUsers() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || {}; }
+            catch { return {}; }
+        }
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        }
+        function defaultProgress() {
+            return { xp: 0, streak: 1, topicsRead: {}, masteredCards: {}, bestQuiz: {}, quizzesCompleted: 0 };
+        }
+        function saveCurrentUserProgress() {
+            if (!currentUser) return;
+            const users = getUsers();
+            if (users[currentUser.email]) {
+                users[currentUser.email].progress = currentUser.progress;
+                saveUsers(users);
+            }
+            updateHeaderStats();
+        }
+        function simpleHash(str) {
+            // Simple demo hash for localStorage only (Supabase uses bcrypt securely on server)
+            let h = 0;
+            for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+            return 'h_' + Math.abs(h);
+        }
+
+        /* =========================================================
+           4. AUTH FUNCTIONS
+           ========================================================= */
+        function setAuthMode(mode) {
+            authMode = mode;
+            const isSignup = mode === 'signup';
+            document.getElementById('authNameWrap').classList.toggle('hidden', !isSignup);
+            document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create Akuja Account' : 'Log In to Akuja';
+            document.getElementById('authTabLogin').className = !isSignup
+                ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400 transition-all'
+                : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition-all';
+            document.getElementById('authTabSignup').className = isSignup
+                ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400 transition-all'
+                : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition-all';
+            document.getElementById('authError').classList.add('hidden');
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
+            const password = document.getElementById('authPassword').value;
+            const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+            const errEl = document.getElementById('authError');
+            const users = getUsers();
+
+            if (authMode === 'signup') {
+                if (users[email]) {
+                    errEl.textContent = 'An account with this email already exists. Please log in.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                users[email] = { email, name, pass: simpleHash(password), progress: defaultProgress() };
+                saveUsers(users);
+                startSession(users[email]);
+                showToast('Account created! Welcome to Akuja.');
+            } else {
+                const user = users[email];
+                if (!user || user.pass !== simpleHash(password)) {
+                    errEl.textContent = 'Invalid email or password. Try signing up or using Guest mode.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                startSession(user);
+                showToast('Welcome back!');
+            }
+        }
+
+        function loginAsDemo() {
+            const users = getUsers();
+            const email = 'demo@akuja.co.uk';
+            if (!users[email]) {
+                users[email] = { email, name: 'Demo Student', pass: simpleHash('demo'), progress: defaultProgress() };
+                saveUsers(users);
+            }
+            startSession(users[email]);
+            showToast('Logged in as Demo Student');
+        }
+
+        function startSession(user) {
+            currentUser = user;
+            if (!currentUser.progress) currentUser.progress = defaultProgress();
+            localStorage.setItem(STORAGE_SESSION_KEY, user.email);
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+            document.getElementById('headerEmail').textContent = user.email;
+            document.getElementById('dashUserName').textContent = user.name || user.email.split('@')[0];
+            document.getElementById('userAvatar').textContent = (user.name || user.email)[0].toUpperCase();
+            updateHeaderStats();
+            showDashboard();
+        }
+
+        function logout() {
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            currentUser = null;
+            document.getElementById('appShell').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+            showToast('Logged out.');
+        }
+
+        /* =========================================================
+           5. DASHBOARD & ANALYTICS
+           ========================================================= */
+        function updateHeaderStats() {
+            if (!currentUser) return;
+            const p = currentUser.progress;
+            document.getElementById('headerXP').textContent = p.xp;
+            document.getElementById('headerStreak').textContent = p.streak || 1;
+            document.getElementById('dashXP').textContent = p.xp;
+            document.getElementById('dashQuizzes').textContent = p.quizzesCompleted || 0;
+
+            let totalTopics = 0, readTopics = 0;
+            SUBJECTS.forEach(s => {
+                totalTopics += s.topics.length;
+                readTopics += (p.topicsRead[s.id] || []).length;
+            });
+            const pct = totalTopics ? Math.round((readTopics / totalTopics) * 100) : 0;
+            document.getElementById('dashReadiness').textContent = pct + '%';
+        }
+
+        function showDashboard() {
+            currentSubject = null;
+            document.getElementById('subjectView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+            renderSubjectsGrid();
+            updateHeaderStats();
+        }
+
+        function filterSubjects(board) {
+            currentBoardFilter = board;
+            document.querySelectorAll('.board-btn').forEach(btn => {
+                const active = btn.dataset.board === board;
+                btn.className = active
+                    ? 'board-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all'
+                    : 'board-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all';
+            });
+            renderSubjectsGrid();
+        }
+
+        function renderSubjectsGrid() {
+            const grid = document.getElementById('subjectsGrid');
+            const p = currentUser.progress;
+            const list = currentBoardFilter === 'ALL' ? SUBJECTS : SUBJECTS.filter(s => s.board === currentBoardFilter);
+
+            grid.innerHTML = list.map(s => {
+                const readCount = (p.topicsRead[s.id] || []).length;
+                const pct = Math.round((readCount / s.topics.length) * 100);
+                const best = p.bestQuiz[s.id];
+                return `
+                    <div onclick="openSubject('${s.id}')" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 rounded-2xl p-5 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${s.color} flex items-center justify-center text-xl shadow-md">${s.emoji}</div>
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase ${s.badgeClass}">${s.board}</span>
+                            </div>
+                            <h4 class="text-lg font-extrabold group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">${s.name}</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${s.topics.map(t => t.title).join(' • ')}</p>
+                        </div>
+                        <div class="mt-5 space-y-2">
+                            <div class="flex items-center justify-between text-xs font-semibold">
+                                <span class="text-slate-500 dark:text-slate-400">${readCount}/${s.topics.length} topics read</span>
+                                <span class="text-indigo-600 dark:text-indigo-400">${best !== undefined ? `Best Quiz: ${best}%` : 'No quiz yet'}</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r ${s.color} transition-all" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================
+           6. SUBJECT WORKSPACE & 4 STUDY MODES
+           ========================================================= */
+        function openSubject(id) {
+            currentSubject = SUBJECTS.find(s => s.id === id);
+            if (!currentSubject) return;
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('subjectView').classList.remove('hidden');
+            document.getElementById('subjEmoji').textContent = currentSubject.emoji;
+            document.getElementById('subjTitle').textContent = currentSubject.name;
+            const badge = document.getElementById('subjBoardBadge');
+            badge.textContent = currentSubject.board;
+            badge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold uppercase ' + currentSubject.badgeClass;
+            fcIndex = 0; fcFlipped = false;
+            quizState = { index: 0, score: 0, answered: false, finished: false };
+            setStudyMode('notes');
+        }
+
+        function setStudyMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const active = btn.dataset.mode === mode;
+                btn.className = active
+                    ? 'mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition-all'
+                    : 'mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+            });
+            if (mode === 'notes') renderNotesMode();
+            else if (mode === 'flashcards') renderFlashcardsMode();
+            else if (mode === 'quiz') renderQuizMode();
+            else if (mode === 'exam') renderExamMode();
+        }
+
+        /* --- MODE 1: REVISION NOTES --- */
+        function renderNotesMode() {
+            const readList = currentUser.progress.topicsRead[currentSubject.id] || [];
+            const html = `
+                <div class="grid grid-cols-1 gap-4">
+                    ${currentSubject.topics.map(t => {
+                        const isRead = readList.includes(t.id);
+                        return `
+                            <div class="bg-white dark:bg-slate-900 border ${isRead ? 'border-emerald-500/50' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                    <h3 class="text-lg font-extrabold">${t.title}</h3>
+                                    <button onclick="toggleTopicRead('${t.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all self-start sm:self-auto ${isRead ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-600 hover:text-white'}">
+                                        ${isRead ? '✓ Completed' : 'Mark Topic Read (+25 XP)'}
+                                    </button>
+                                </div>
+                                <p class="text-sm text-slate-600 dark:text-slate-300">${t.summary}</p>
+                                <ul class="list-disc list-inside space-y-1.5 text-sm text-slate-700 dark:text-slate-200">
+                                    ${t.points.map(pt => `<li>${pt}</li>`).join('')}
+                                </ul>
+                                <div class="mt-2 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300">
+                                    Key Formula / Date: ${t.formula}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            document.getElementById('studyModeContent').innerHTML = html;
+        }
+
+        function toggleTopicRead(topicId) {
+            const p = currentUser.progress;
+            if (!p.topicsRead[currentSubject.id]) p.topicsRead[currentSubject.id] = [];
+            const arr = p.topicsRead[currentSubject.id];
+            const idx = arr.indexOf(topicId);
+            if (idx === -1) {
+                arr.push(topicId);
+                p.xp += 25;
+                showToast('+25 XP! Topic marked as read.');
+            } else {
+                arr.splice(idx, 1);
+            }
+            saveCurrentUserProgress();
+            renderNotesMode();
+        }
+
+        /* --- MODE 2: INTERACTIVE FLASHCARDS --- */
+        function renderFlashcardsMode() {
+            const cards = currentSubject.flashcards;
+            const card = cards[fcIndex];
+            const mastered = currentUser.progress.masteredCards[currentSubject.id] || [];
+            const isMastered = mastered.includes(card.id);
+
+            const html = `
+                <div class="max-w-2xl mx-auto space-y-5">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        <span>Card ${fcIndex + 1} of ${cards.length} (Click card or press Space to flip)</span>
+                        <span class="text-emerald-600 dark:text-emerald-400">${mastered.length}/${cards.length} Mastered</span>
+                    </div>
+
+                    <div class="perspective h-64 sm:h-72 cursor-pointer" onclick="flipCard()">
+                        <div id="flashcardInner" class="preserve-3d relative w-full h-full ${fcFlipped ? 'rotate-y-180' : ''}">
+                            <!-- Front -->
+                            <div class="backface-hidden absolute inset-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+                                <span class="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-3">Question</span>
+                                <p class="text-lg sm:text-xl font-bold">${card.q}</p>
+                                ${isMastered ? '<span class="mt-4 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">✓ Mastered</span>' : ''}
+                            </div>
+                            <!-- Back -->
+                            <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-lg p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+                                <span class="text-xs font-bold uppercase tracking-wider text-indigo-200 mb-3">Answer</span>
+                                <p class="text-lg sm:text-xl font-bold">${card.a}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="prevCard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">← Prev</button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="markCard(false)" class="px-4 py-2.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 text-sm font-bold hover:bg-amber-500/25">Need Practice</button>
+                            <button onclick="markCard(true)" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-sm font-bold hover:bg-emerald-600">Got It! (+10 XP)</button>
+                        </div>
+                        <button onclick="nextCard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Next →</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('studyModeContent').innerHTML = html;
+        }
+
+        function flipCard() {
+            fcFlipped = !fcFlipped;
+            const inner = document.getElementById('flashcardInner');
+            if (inner) inner.classList.toggle('rotate-y-180', fcFlipped);
+        }
+        function nextCard() { fcIndex = (fcIndex + 1) % currentSubject.flashcards.length; fcFlipped = false; renderFlashcardsMode(); }
+        function prevCard() { fcIndex = (fcIndex - 1 + currentSubject.flashcards.length) % currentSubject.flashcards.length; fcFlipped = false; renderFlashcardsMode(); }
+        function markCard(gotIt) {
+            const p = currentUser.progress;
+            if (!p.masteredCards[currentSubject.id]) p.masteredCards[currentSubject.id] = [];
+            const arr = p.masteredCards[currentSubject.id];
+            const id = currentSubject.flashcards[fcIndex].id;
+            if (gotIt && !arr.includes(id)) {
+                arr.push(id);
+                p.xp += 10;
+                showToast('+10 XP! Card mastered.');
+            } else if (!gotIt && arr.includes(id)) {
+                arr.splice(arr.indexOf(id), 1);
+            }
+            saveCurrentUserProgress();
+            nextCard();
+        }
+
+        /* --- MODE 3: MULTIPLE-CHOICE QUIZ --- */
+        function renderQuizMode() {
+            const qs = currentSubject.quiz;
+            const container = document.getElementById('studyModeContent');
+
+            if (quizState.finished) {
+                const pct = Math.round((quizState.score / qs.length) * 100);
+                container.innerHTML = `
+                    <div class="max-w-xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-4 shadow-lg">
+                        <div class="text-5xl">${pct >= 75 ? '🏆' : pct >= 50 ? '👍' : '📚'}</div>
+                        <h3 class="text-2xl font-extrabold">Quiz Complete!</h3>
+                        <p class="text-slate-500 dark:text-slate-400">You scored <strong class="text-indigo-600 dark:text-indigo-400">${quizState.score}/${qs.length} (${pct}%)</strong> on ${currentSubject.name} (${currentSubject.board}).</p>
+                        <button onclick="restartQuiz()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">Retake Quiz</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = qs[quizState.index];
+            container.innerHTML = `
+                <div class="max-w-2xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+                        <span>Question ${quizState.index + 1} of ${qs.length}</span>
+                        <span class="text-indigo-600 dark:text-indigo-400">Score: ${quizState.score}</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold">${q.q}</h3>
+                    <div class="space-y-2.5" id="quizOptions">
+                        ${q.options.map((opt, idx) => `
+                            <button onclick="selectQuizOption(${idx})" class="quiz-opt w-full text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-sm font-medium transition-all">${opt}</button>
+                        `).join('')}
+                    </div>
+                    <div id="quizFeedback" class="hidden p-4 rounded-xl text-sm"></div>
+                    <div class="flex justify-end">
+                        <button id="quizNextBtn" onclick="nextQuizQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
+                            ${quizState.index + 1 === qs.length ? 'Finish Quiz' : 'Next Question →'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectQuizOption(idx) {
+            if (quizState.answered) return;
+            quizState.answered = true;
+            const q = currentSubject.quiz[quizState.index];
+            const buttons = document.querySelectorAll('.quiz-opt');
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.answer) btn.className = 'quiz-opt w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-sm font-bold';
+                else if (i === idx) btn.className = 'quiz-opt w-full text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-sm font-bold';
+            });
+            const fb = document.getElementById('quizFeedback');
+            if (idx === q.answer) {
+                quizState.score++;
+                fb.className = 'p-4 rounded-xl text-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300';
+                fb.innerHTML = `<strong>Correct!</strong> ${q.exp}`;
+            } else {
+                fb.className = 'p-4 rounded-xl text-sm bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300';
+                fb.innerHTML = `<strong>Not quite.</strong> ${q.exp}`;
+            }
+            fb.classList.remove('hidden');
+            document.getElementById('quizNextBtn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            const qs = currentSubject.quiz;
+            if (quizState.index + 1 >= qs.length) {
+                quizState.finished = true;
+                const pct = Math.round((quizState.score / qs.length) * 100);
+                const p = currentUser.progress;
+                p.quizzesCompleted = (p.quizzesCompleted || 0) + 1;
+                p.xp += quizState.score * 20;
+                if (p.bestQuiz[currentSubject.id] === undefined || pct > p.bestQuiz[currentSubject.id]) {
+                    p.bestQuiz[currentSubject.id] = pct;
+                }
+                saveCurrentUserProgress();
+                showToast(`Quiz saved! +${quizState.score * 20} XP`);
+            } else {
+                quizState.index++;
+                quizState.answered = false;
+            }
+            renderQuizMode();
+        }
+        function restartQuiz() { quizState = { index: 0, score: 0, answered: false, finished: false }; renderQuizMode(); }
+
+        /* --- MODE 4: EXAM-STYLE QUESTIONS --- */
+        function renderExamMode() {
+            const html = `
+                <div class="space-y-5">
+                    ${currentSubject.examQuestions.map((eq, i) => `
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 class="text-base sm:text-lg font-bold">${i + 1}. ${eq.q}</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-extrabold whitespace-nowrap">[${eq.marks} marks]</span>
+                            </div>
+                            <textarea rows="4" placeholder="Type your full GCSE answer here before revealing the mark scheme..." class="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                            <button onclick="document.getElementById('ms-${i}').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-opacity">
+                                Reveal / Hide Mark Scheme
+                            </button>
+                            <div id="ms-${i}" class="hidden p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+                                <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Mark Scheme (tick off marks you earned)</p>
+                                ${eq.markScheme.map(m => `
+                                    <label class="flex items-start gap-2 text-sm cursor-pointer">
+                                        <input type="checkbox" class="mt-1 rounded text-emerald-600 focus:ring-emerald-500">
+                                        <span>${m}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('studyModeContent').innerHTML = html;
+        }
+
+        /* =========================================================
+           7. UI HELPERS (Theme, Modal, Toast, Keyboard)
+           ========================================================= */
+        function toggleTheme() { document.documentElement.classList.toggle('dark'); }
+        function openSupabaseModal() { document.getElementById('supabaseModal').classList.remove('hidden'); }
+        function closeSupabaseModal() { document.getElementById('supabaseModal').classList.add('hidden'); }
+
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Copied to clipboard!');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        // Spacebar flips active flashcard
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space' && currentSubject && currentMode === 'flashcards' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                flipCard();
+            }
+        });
+
+        // Auto-restore session on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedEmail = localStorage.getItem(STORAGE_SESSION_KEY);
+            if (savedEmail) {
+                const users = getUsers();
+                if (users[savedEmail]) startSession(users[savedEmail]);
+            }
+        });
+    </script>
+</body>
+</html>
